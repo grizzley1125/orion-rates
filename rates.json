@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "rates": [
+    { "effectiveFrom": "2022-01-01", "millsPerMile": 585, "citation": "IR-2021-251" },
+    { "effectiveFrom": "2022-07-01", "millsPerMile": 625, "citation": "IR-2022-124" },
+    { "effectiveFrom": "2023-01-01", "millsPerMile": 655, "citation": "IR-2022-234" },
+    { "effectiveFrom": "2024-01-01", "millsPerMile": 670, "citation": "IR-2023-239" },
+    { "effectiveFrom": "2025-01-01", "millsPerMile": 700, "citation": "IR-2024-312" },
+    { "effectiveFrom": "2026-01-01", "millsPerMile": 725, "citation": "IR-2025-128" },
+    { "effectiveFrom": "2026-07-01", "millsPerMile": 760, "citation": "IR-2026-29" }
+  ]
+}
