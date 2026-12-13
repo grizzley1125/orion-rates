@@ -26,6 +26,18 @@ The request carries no user, trip or device data.
 5. Commit to `main`. Wait 5 minutes (GitHub's raw CDN caches for up to 300 s).
 6. In Orion: Settings > IRS mileage rates > Check for updates. Expect "New rate added" or "Update available — review".
 
+## Automatic checks
+
+`.github/workflows/check-irs.yml` runs on the 1st of every month and daily Dec 15-31
+(also manually via Actions > Check IRS mileage rates > Run workflow). It reads the rates table on
+https://www.irs.gov/tax-professionals/standard-mileage-rates, and if a 2022+ rate or date differs
+from `rates.json` it opens a pull request with the full validated file (no year ever removed).
+
+- It never commits to `main`: review the PR against the IRS page and IR news release, then merge.
+- If the IRS page layout changes, the run fails instead of guessing; GitHub emails you. Then update
+  `rates.json` by hand with the checklist above.
+- Local test: `python3 -m unittest discover -s tests`.
+
 ## Security
 
 Keep two-factor authentication on this GitHub account. Anyone who can push here can offer rates to the app
