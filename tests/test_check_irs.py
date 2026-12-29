@@ -36,11 +36,11 @@ class CheckIrsTest(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.tmp)
 
-    def run_with(self, html: str) -> int:
+    def run_with(self, html: str, today: str = TODAY) -> int:
         p = os.path.join(self.tmp, "page.html")
         with open(p, "w", encoding="utf-8") as f:
             f.write(html)
-        return check_irs.main(["--html", p, "--rates", self.rates, "--today", TODAY,
+        return check_irs.main(["--html", p, "--rates", self.rates, "--today", today,
                                "--summary", os.path.join(self.tmp, "summary.md")])
 
     def rows(self):
@@ -59,12 +59,16 @@ class CheckIrsTest(unittest.TestCase):
             check_irs.period_start("Q1 2027")
 
     def test_new_year_row_is_added(self):
-        self.assertEqual(self.run_with(add_row(page(), "2027", "74", "IR-2026-140")), 10)
+        # Use the year after the newest published row so this keeps working as rates.json grows.
+        before = self.rows()
+        year = max(int(d[:4]) for d in before) + 1
+        cite = f"IR-{year - 1}-140"
+        self.assertEqual(self.run_with(add_row(page(), str(year), "74", cite), today=f"{year - 1}-12-20"), 10)
         rows = self.rows()
-        self.assertEqual(rows["2027-01-01"], {"effectiveFrom": "2027-01-01", "millsPerMile": 740, "citation": "IR-2026-140"})
-        self.assertEqual(len(rows), 8)  # nothing deleted
+        self.assertEqual(rows[f"{year}-01-01"], {"effectiveFrom": f"{year}-01-01", "millsPerMile": 740, "citation": cite})
+        self.assertEqual(len(rows), len(before) + 1)  # nothing deleted
         with open(os.path.join(self.tmp, "summary.md"), encoding="utf-8") as f:
-            self.assertIn("ADD 2027-01-01: 74¢/mi (IR-2026-140)", f.read())
+            self.assertIn(f"ADD {year}-01-01: 74¢/mi ({cite})", f.read())
 
     def test_changed_value_is_proposed(self):
         html = page().replace(">70<", ">70.5<", 1)
